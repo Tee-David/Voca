@@ -1289,7 +1289,7 @@ function ReaderPageInner() {
       <AnimatePresence>
         {panel === "voice" && (
           <motion.div
-            initial={isDesktop ? { x: "100%" } : { x: "100%" }}
+            initial={{ x: "100%" }}
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
             transition={{ type: "spring", damping: 25, stiffness: 300 }}
@@ -1535,7 +1535,7 @@ function ReaderPageInner() {
       <AnimatePresence>
         {panel === "bookmarks" && (
           <motion.div
-            initial={isDesktop ? { x: "100%" } : { x: "100%" }}
+            initial={{ x: "100%" }}
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
             transition={{ type: "spring", damping: 25, stiffness: 300 }}

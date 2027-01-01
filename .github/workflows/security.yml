@@ -1,0 +1,49 @@
+name: Security
+
+# Runs on every pull request. It only reads the code: no secrets, no release.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  scan:
+    name: Passwords and risky code
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # From its own release page. The run stops if the file isn't the one expected.
+      - name: Get the password scanner
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSLo gitleaks.tar.gz https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          sha256sum -c - <<'SUMS'
+          551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  gitleaks.tar.gz
+          SUMS
+          tar -xzf gitleaks.tar.gz gitleaks
+      # Reads the commits that the pull request adds.
+      - name: Passwords in the new commits
+        run: '"$RUNNER_TEMP/gitleaks" git --redact=100 --log-opts="HEAD^1..HEAD" .'
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        if: ${{ !cancelled() }}
+        with:
+          repository: semgrep/semgrep-rules
+          ref: 58d30412abfcfc47500ad2c6ffd5915741b18916
+          path: semgrep-rules
+          persist-credentials: false
+      # An ignored find has a "nosemgrep" comment with its rule and its reason.
+      - name: Risky code
+        if: ${{ !cancelled() }}
+        run: >-
+          pipx run semgrep==1.190.0 scan --metrics=off --severity ERROR --error
+          --config semgrep-rules/javascript --config semgrep-rules/typescript --config semgrep-rules/python
+          frontend/src frontend/prisma backend

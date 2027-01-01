@@ -49,7 +49,7 @@ export default function TextType({
     let currentIndex = 0;
     let isMounted = true;
 
-    textRef.current.innerHTML = "";
+    textRef.current.textContent = "";
 
     let cursorAnim: gsap.core.Tween | null = null;
     if (showCursor && cursorRef.current) {
@@ -70,7 +70,7 @@ export default function TextType({
 
         for (let i = 0; i <= currentText.length; i++) {
           if (!textRef.current || !isMounted) return;
-          textRef.current.innerHTML = currentText.substring(0, i);
+          textRef.current.textContent = currentText.substring(0, i);
           await new Promise((r) => setTimeout(r, typingSpeed));
         }
 
@@ -88,7 +88,7 @@ export default function TextType({
         if (loop || !isLastText) {
           for (let i = currentText.length; i >= 0; i--) {
             if (!textRef.current || !isMounted) return;
-            textRef.current.innerHTML = currentText.substring(0, i);
+            textRef.current.textContent = currentText.substring(0, i);
             await new Promise((r) => setTimeout(r, deletingSpeed));
           }
           currentIndex = (currentIndex + 1) % texts.length;

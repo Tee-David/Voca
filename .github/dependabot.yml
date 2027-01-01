@@ -1,0 +1,22 @@
+# Once a week, one pull request with the package updates and one with the GitHub Actions updates.
+# GitHub reads this file from main, so it starts when it reaches main.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /frontend
+    target-branch: staging
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 2
+    groups:
+      packages:
+        patterns: ["*"]
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: staging
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 1
+    groups:
+      actions:
+        patterns: ["*"]
