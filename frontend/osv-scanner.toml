@@ -1,0 +1,67 @@
+# Packages with a known fault that can't be fixed yet, each with its reason. The scan fails again on the date given,
+# so that someone looks at it once more. Anything that isn't in this list fails at once.
+
+[[PackageOverrides]]
+name = "@xmldom/xmldom"
+version = "0.7.13"
+ecosystem = "npm"
+ignore = true
+effectiveUntil = 2027-02-28
+reason = "epubjs asks for it. In a browser epubjs uses the browser's own reader, and Voca opens books only in the browser."
+
+[[PackageOverrides]]
+name = "pdfjs-dist"
+version = "5.7.284"
+ecosystem = "npm"
+ignore = true
+effectiveUntil = 2027-01-31
+reason = "The fix is in version 6, which changes how the reader opens a PDF. It gets its own pull request."
+
+[[PackageOverrides]]
+name = "sharp"
+version = "0.34.5"
+ecosystem = "npm"
+ignore = true
+effectiveUntil = 2027-02-28
+reason = "Comes with the voice package for use on a server. Voca runs voices in the browser."
+
+[[PackageOverrides]]
+name = "tar"
+version = "7.5.24"
+ecosystem = "npm"
+ignore = true
+effectiveUntil = 2027-02-28
+reason = "Comes with the voice package, which uses it once, to unpack its own files while it's installed."
+
+[[PackageOverrides]]
+name = "fflate"
+version = "0.6.11"
+ecosystem = "npm"
+ignore = true
+effectiveUntil = 2027-02-28
+reason = "Comes with the 3D package, which reads only Voca's own files with it."
+
+[[PackageOverrides]]
+name = "glob"
+version = "14.0.9"
+ecosystem = "npm"
+ignore = true
+effectiveUntil = 2027-02-28
+reason = "Only the build uses it, on Voca's own files."
+
+[[PackageOverrides]]
+name = "semver"
+version = "7.8.5"
+ecosystem = "npm"
+ignore = true
+effectiveUntil = 2027-02-28
+reason = "Only the build uses it, on Voca's own version numbers."
+
+[[PackageOverrides]]
+name = "semver"
+version = "6.3.2"
+ecosystem = "npm"
+ignore = true
+effectiveUntil = 2027-02-28
+reason = "Only the build uses it, on Voca's own version numbers."
+
