@@ -1,0 +1,60 @@
+name: Security
+
+# Runs on every pull request, and every Monday morning: a package that was safe last week can have a known
+# fault today. It only reads the code: no secrets, no release. GitHub starts the Monday run once this file is on main.
+on:
+  pull_request:
+  schedule:
+    - cron: "37 6 * * 1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  scan:
+    name: Passwords, packages and risky code
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # Each from its own release page. The run stops if a file isn't the one expected.
+      - name: Get the scanners
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSLo gitleaks.tar.gz https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          curl -fsSLo osv-scanner https://github.com/google/osv-scanner/releases/download/v2.8.1/osv-scanner_linux_amd64
+          sha256sum -c - <<'SUMS'
+          551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  gitleaks.tar.gz
+          57f5f728d1d2e5fe74c38e9e900d3ce707316b206360cfc3a798eb997d183b1f  osv-scanner
+          SUMS
+          tar -xzf gitleaks.tar.gz gitleaks
+          chmod +x osv-scanner
+      # Reads the commits that the pull request adds.
+      - name: Passwords in the new commits
+        if: github.event_name == 'pull_request'
+        run: '"$RUNNER_TEMP/gitleaks" git --redact=100 --log-opts="HEAD^1..HEAD" .'
+      # Faults that can't be fixed yet are in frontend/osv-scanner.toml, each with its reason and a date to look again.
+      - name: Unsafe packages
+        if: ${{ !cancelled() }}
+        run: '"$RUNNER_TEMP/osv-scanner" scan source -L frontend/package-lock.json'
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        if: ${{ !cancelled() }}
+        with:
+          repository: semgrep/semgrep-rules
+          ref: 58d30412abfcfc47500ad2c6ffd5915741b18916
+          path: semgrep-rules
+          persist-credentials: false
+      # An ignored find has a "nosemgrep" comment with its rule and its reason.
+      - name: Risky code
+        if: ${{ !cancelled() }}
+        run: >-
+          pipx run semgrep==1.190.0 scan --metrics=off --severity ERROR --error
+          --config semgrep-rules/javascript --config semgrep-rules/typescript --config semgrep-rules/python
+          frontend/src frontend/prisma backend
