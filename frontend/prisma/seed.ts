@@ -4,8 +4,11 @@ import bcrypt from "bcryptjs";
 const db = new PrismaClient();
 
 async function main() {
-  const email = "wedigcreativity@gmail.com";
-  const password = "securePassword123";
+  const email = process.env.SEED_ADMIN_EMAIL;
+  const password = process.env.SEED_ADMIN_PASSWORD;
+  if (!email || !password) {
+    throw new Error("Set SEED_ADMIN_EMAIL and SEED_ADMIN_PASSWORD first. They are never written in the code.");
+  }
 
   const existing = await db.user.findUnique({ where: { email } });
   if (existing) {

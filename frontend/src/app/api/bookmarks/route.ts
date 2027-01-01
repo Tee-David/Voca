@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/session";
 import { db } from "@/lib/db";
+import { asText } from "@/lib/text";
 
 export async function GET(req: NextRequest) {
   const user = await getSessionUser(req);
@@ -28,7 +29,9 @@ export async function POST(req: NextRequest) {
   if (!user)
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const { bookId, page, text, note, color } = await req.json();
+  const { bookId: rawBookId, page, text: rawText, note, color } = await req.json();
+  const bookId = asText(rawBookId);
+  const text = asText(rawText, 100_000);
 
   if (!bookId || page == null || !text)
     return NextResponse.json({ error: "bookId, page, and text are required" }, { status: 400 });
@@ -57,7 +60,8 @@ export async function DELETE(req: NextRequest) {
   if (!user)
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const { id } = await req.json();
+  const { id: rawId } = await req.json();
+  const id = asText(rawId);
   if (!id)
     return NextResponse.json({ error: "id required" }, { status: 400 });
 

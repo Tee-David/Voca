@@ -67,7 +67,7 @@ curl --create-dirs -o $HOME/.postgresql/root.crt \
 
 # 3. Push schema + seed
 npx prisma db push
-npm run db:seed
+npm run db:seed   # makes the first admin, from SEED_ADMIN_EMAIL and SEED_ADMIN_PASSWORD
 
 # 4. Dev server
 npm run dev   # http://localhost:3000

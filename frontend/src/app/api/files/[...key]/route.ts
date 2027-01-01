@@ -54,7 +54,7 @@ export async function GET(
     if (response.ContentRange) headers.set("Content-Range", response.ContentRange);
     if (response.AcceptRanges) headers.set("Accept-Ranges", response.AcceptRanges);
     else headers.set("Accept-Ranges", "bytes");
-    headers.set("Cache-Control", "public, max-age=86400, immutable");
+    headers.set("Cache-Control", "private, max-age=86400, immutable");
 
     // 206 Partial Content when Range was served; 200 otherwise
     const status = rangeHeader && response.ContentRange ? 206 : 200;
