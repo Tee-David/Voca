@@ -161,6 +161,8 @@ async def ocr_pdf(
          tempfile.NamedTemporaryFile(suffix=".pdf", delete=False) as dst:
         src.write(data)
         src.flush()
+        # Both files are closed when this block ends, before anything reads them.
+        # nosemgrep: python.lang.correctness.tempfile.tempfile-without-flush
         src_path, dst_path = src.name, dst.name
 
     try:
@@ -178,6 +180,8 @@ async def ocr_pdf(
             cmd.append("--skip-text")
         cmd += [src_path, dst_path]
 
+        # A list of arguments and no shell, so nothing in it can start another command.
+        # nosemgrep: python.lang.security.audit.dangerous-subprocess-use-audit
         proc = subprocess.run(cmd, capture_output=True, timeout=600)
         if proc.returncode != 0:
             stderr = proc.stderr.decode(errors="ignore")[-1000:]
