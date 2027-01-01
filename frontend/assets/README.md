@@ -3,11 +3,9 @@
 Run `npm run mobile:assets` (from `frontend/`) to regenerate every Android density
 into `android/app/src/main/res/**` from the PNG sources in this directory.
 
-> `@capacitor/assets` is an **optionalDependencies** entry — it pulls in `sharp`,
-> which sometimes times out downloading `libvips` on flaky networks. If you see
-> "capacitor-assets: not found" when running `mobile:assets`, install it on its
-> own once: `npm i -D @capacitor/assets` (retry a few times if needed). The
-> already-committed PNGs under `android/app/src/main/res/**` work without it.
+> `@capacitor/assets` isn't installed with the app, because it brings old packages with known faults. The script
+> fetches it when it runs, so you need to be online. The PNGs already committed under
+> `android/app/src/main/res/**` work without it.
 
 | File | Purpose | Size |
 |------|---------|------|
