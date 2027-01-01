@@ -100,6 +100,26 @@ npm run mobile:open        # open in Android Studio
 
 For a live-reload loop on a phone, use `scripts/dev.sh`. JavaScript-only updates can ship over the air with `npm run mobile:release` (Capgo).
 
+## How a change goes live
+
+1. Branch from `staging` and open a pull request into `staging`.
+2. Two checks run. **Check** runs the security tests, builds the app, looks at the types and compiles the voice
+   service. **Security** looks for passwords, unsafe packages and risky code.
+3. Read the change once more and merge it when both are green.
+4. When `staging` has been tried out, open a pull request from `staging` into `main`. That is the release.
+
+**To undo a change:** revert its pull request and take the revert the same way. If the live app is broken, put the last
+good release back in Vercel first, then revert.
+
+**When something breaks:**
+
+| What you see | Look here first |
+|---|---|
+| The app doesn't open | The last deployment in Vercel, then its log |
+| Nobody can sign in | The database, then `NEXTAUTH_URL` and `NEXTAUTH_SECRET` |
+| Uploads or covers don't load | The storage bucket and its `R2_` settings |
+| No voice | The voice service in `backend/`. Voices that run in the browser keep working without it |
+
 ## Deploy
 
 A push to `main` runs `.github/workflows/vercel-deploy.yml`. It deploys the `frontend` folder to Vercel production
