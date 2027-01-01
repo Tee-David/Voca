@@ -1,9 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { db } from "@/lib/db";
+import { clientIp, enforce } from "@/lib/rateLimit";
+import { asText } from "@/lib/text";
 
 export async function POST(req: NextRequest) {
-  const { token, password } = await req.json();
+  const limited = enforce([
+    { key: `reset-password:ip:${clientIp(req)}`, limit: 10, windowSec: 3600 },
+  ]);
+  if (limited) return limited;
+
+  const body = (await req.json().catch(() => null)) as Record<string, unknown> | null;
+  const token = asText(body?.token);
+  const password = asText(body?.password);
 
   if (!token || !password)
     return NextResponse.json({ error: "Token and password required" }, { status: 400 });
